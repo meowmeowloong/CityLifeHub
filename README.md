@@ -1,6 +1,12 @@
 # CityLifeHub · 城市生活平台
 
-基于黑马点评（`com.hmdp`）的 Java 后端学习项目。当前版本提供商铺查询、探店笔记、优惠券秒杀和订单超时检查。可从一次商铺查询入门，再沿着订单号追踪 Redis、RocketMQ 和 MySQL 的交接过程。
+CityLifeHub 是基于黑马点评的本地生活服务后端，提供商铺查询、探店笔记、关注动态、优惠券秒杀和订单管理接口。
+
+## 主要功能
+
+- **商铺查询** 支持按分类分页和按地理位置查找附近商铺，使用 Redis 缓存商铺数据。
+- **探店互动** 支持发布笔记、点赞、关注和浏览关注动态。
+- **优惠券秒杀** 使用 Redis 和 Lua 校验库存及重复领取，通过 RocketMQ 异步创建订单，并定时检查待支付订单。
 
 ## 技术栈
 
@@ -33,16 +39,6 @@ Java 8 源码级别，Spring Boot 2.3.12、MyBatis-Plus 3.4.3、MySQL、Redis、
    curl -fsS 'http://127.0.0.1:8081/shop/of/type?typeId=1'
    ```
 
-## 从源码哪里开始
+## 许可
 
-- **商铺查询**由 [ShopController](src/main/java/com/hmdp/controller/ShopController.java#L73) 接收参数，[ShopServiceImpl](src/main/java/com/hmdp/service/impl/ShopServiceImpl.java#L257) 按查询条件读取 MySQL 或使用 Redis 地理索引。
-- **优惠券秒杀**由 [VoucherOrderServiceImpl](src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java#L201) 执行 Lua，在 Redis 预扣库存并记录抢购用户。脚本也会写入 Redis Stream。当前请求方法直接将订单消息交给 RocketMQ，然后返回订单号，Stream 的消费逻辑保留在注释中。
-- **建单与关单**由 [落单消费者](src/main/java/com/hmdp/listener/SeckillVoucherListener.java#L35) 写入 MySQL、扣减数据库库存并发送延迟检查消息。[关单消费者](src/main/java/com/hmdp/listener/OrderTimeoutListener.java#L24) 收到消息后检查受理的订单是否仍待支付。
-
-## 实验路线
-
-从 [Lab 入口](labs/README.md) 选一个可复现的场景。先用请求、断点和数据库查询观察现有行为，再练习 Redis 预占、消息交接、事务落单和支付与关单竞争。每项优化以实验验收结果为准。
-
-## 来源和许可
-
-项目底座来自黑马点评课程，继承代码保留原有署名和 [MIT 许可](LICENSE)。课程之后的实验路线参考 [小熊饼干《手把手教你魔改黑马点评·项目篇》](https://www.xiaohongshu.com/explore/6b0297b7000000001603e04e)。初始化脚本内的账户数据为演示记录。
+项目基于黑马点评，保留原有署名，采用 [MIT 许可](LICENSE)。
